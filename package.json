@@ -11,7 +11,7 @@
     "deploy": "npm run build && npx wrangler pages deploy dist --project-name diskforge-web"
   },
   "dependencies": {
-    "@astrojs/mdx": "^4.3.13",
+    "@astrojs/mdx": "^8.2.0",
     "astro": "^5.16.0"
   }
 }
