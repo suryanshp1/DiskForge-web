@@ -1,0 +1,33 @@
+name: Documentation Improvement
+description: Fix an inaccuracy, outdated command, typo, or missing guide in the DiskForge docs.
+title: "[docs]: "
+labels: ["documentation"]
+body:
+  - type: input
+    id: doc-page
+    attributes:
+      label: Documentation Page
+      description: Route or MDX file path in `src/content/docs/`.
+      placeholder: /docs/full-disk-access (src/content/docs/full-disk-access.mdx)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: change-type
+    attributes:
+      label: Type of Change
+      options:
+        - Inaccurate or outdated information
+        - Broken link or command
+        - Clarity / typo
+        - Missing guide or section
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Proposed Improvement
+      description: Describe what should be changed or added, and link any upstream reference if applicable.
+    validations:
+      required: true

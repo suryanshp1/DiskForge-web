@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: DiskForge macOS App Issues
+    url: https://github.com/suryanshp1/DiskForge-app/issues
+    about: Report scanning, APFS accounting, cleanup, UI, or packaging bugs in the desktop app.
+  - name: Report a Security Vulnerability (Web)
+    url: https://github.com/suryanshp1/DiskForge-web/security/advisories
+    about: Privately report XSS, CSP, supply-chain, or CI security issues on this website.
+  - name: Report a Security Vulnerability (App)
+    url: https://github.com/suryanshp1/DiskForge-app/security/advisories
+    about: Privately report deny-list, IPC, traversal, or signing vulnerabilities in the macOS app.

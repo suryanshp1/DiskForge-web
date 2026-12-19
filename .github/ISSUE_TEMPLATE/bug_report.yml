@@ -1,0 +1,54 @@
+name: Website Bug Report
+description: Report a layout, link, build, or functionality bug on diskforge-web.pages.dev.
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue with the **DiskForge website**.
+        If this bug is in the **macOS desktop app**, please report it in [`suryanshp1/DiskForge-app`](https://github.com/suryanshp1/DiskForge-app/issues).
+
+  - type: input
+    id: page-url
+    attributes:
+      label: Affected Page or URL
+      description: Which route or file is affected?
+      placeholder: https://diskforge-web.pages.dev/download
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug clearly, including expected vs. actual behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Visit ...
+        2. Click ...
+        3. Observe ...
+    validations:
+      required: false
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser / Device
+      placeholder: Safari 18 / macOS 15, Chrome 131 / mobile
+    validations:
+      required: false
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or Logs
+      description: Attach screenshots or paste console/build errors if relevant.
+    validations:
+      required: false
