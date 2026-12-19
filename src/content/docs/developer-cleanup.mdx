@@ -1,0 +1,31 @@
+---
+title: Developer Cleanup
+description: Container runtime UDS telemetry, sparse VM disks, toolchain deduplication, and Process Guard.
+section: Workflows
+order: 5
+---
+
+DiskForge is built specifically for macOS developer workstations running multiple container engines, language toolchains, and local AI stacks.
+
+## Container Runtimes
+
+DiskForge queries **Docker**, **OrbStack**, **Colima**, and **Podman** over their Unix domain sockets (`GET /system/df`) and separates:
+
+- Image layers & shared sizes
+- Stopped container writable layers
+- Unused volumes
+- Reclaimable build cache
+
+For sparse VM disk images, DiskForge reports both **apparent** (`st.Size`) and **physical** (`st.Blocks * 512`) bytes so you never confuse a thinly provisioned 64 GB image with actual disk consumption.
+
+## Toolchain Deduplication
+
+Package stores such as pnpm and Bun rely heavily on hard links and APFS clones. DiskForge tracks `(device, inode)` tuples across concurrent directory walks so shared blocks are not double-counted in reclaimable totals.
+
+## Process Guard & Apple Events
+
+Caches and VM disks belonging to currently running IDEs, package managers, or container engines are guarded by Process Guard. When you choose to quit a running developer app from DiskForge, macOS prompts once for Apple Events consent (`NSAppleEventsUsageDescription`) so the app can exit cleanly before cleanup proceeds.
+
+## Pre-Flight Command Manifest
+
+CLI-delegated cleanups (such as container pruning) never execute silently — DiskForge presents the exact command manifest for review before running anything.

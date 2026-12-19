@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+import { getLatestRelease } from '../../lib/github';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const release = await getLatestRelease();
+const entries = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+const sections = ['Start', 'Safety', 'Workflows', 'Maintainers'] as const;
+---
+<BaseLayout
+  title={`${entry.data.title} — DiskForge Docs`}
+  description={entry.data.description}
+  version={release.version}
+>
+  <div class="container docs-shell">
+    <aside class="docs-sidebar" aria-label="Documentation">
+      {sections.map((sec) => {
+        const items = entries.filter((e) => e.data.section === sec);
+        if (items.length === 0) return null;
+        return (
+          <div class="docs-group">
+            <p class="docs-group-label">{sec}</p>
+            <ul class="docs-nav-list">
+              {items.map((item) => (
+                <li>
+                  <a
+                    href={`/docs/${item.id}`}
+                    class:list={['docs-nav-link', { active: item.id === entry.id }]}
+                  >
+                    {item.data.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </aside>
+
+    <article class="prose">
+      <p class="eyebrow">{entry.data.section}</p>
+      <h1>{entry.data.title}</h1>
+      <p style="font-size: 1.05rem; color: var(--text-secondary); margin-bottom: 1.6em;">
+        {entry.data.description}
+      </p>
+      <Content />
+    </article>
+  </div>
+</BaseLayout>

@@ -1,0 +1,239 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CopyCommand from '../components/CopyCommand.astro';
+import { getLatestRelease, HOMEBREW_ONELINE_CMD } from '../lib/github';
+
+const release = await getLatestRelease();
+
+// Illustrative APFS block map (8 rows x 16 cols = 128 sectors) representing storage composition.
+const blocks = [
+  'prot','prot','prot','prot','prot','prot','prot','prot','prot','prot','prot','prot','prot','prot','prot','prot',
+  'prot','prot','prot','prot','prot','prot','prot','prot','prot','prot','prot','prot','prot','prot','prot','prot',
+  'prot','prot','prot','prot','prot','prot','prot','prot','prot','prot','review','review','review','review','review','review',
+  'review','review','review','review','review','review','danger','danger','danger','danger','danger','danger','safe','safe','safe','safe',
+  'safe','safe','safe','safe','safe','safe','safe','safe','safe','safe','safe','safe','safe','safe','safe','safe',
+  'safe','safe','safe','safe','safe','safe','purge','purge','purge','purge','purge','purge','purge','purge','purge','purge',
+  'purge','purge','purge','purge','purge','purge','free','free','free','free','free','free','free','free','free','free',
+  'free','free','free','free','free','free','free','free','free','free','free','free','free','free','free','free',
+];
+---
+<BaseLayout
+  title="DiskForge — APFS-Honest Storage Intelligence for macOS"
+  description="Syscall-level APFS accounting, Trash-first cleanup, four-tier risk framing, and developer/AI cache reclamation for Apple Silicon Macs."
+  version={release.version}
+>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot"></span>APFS Storage Instrument · macOS 14+</p>
+        <h1 class="hero-title">
+          Measure what is <span class="accent">actually</span> on disk.
+        </h1>
+        <p class="hero-lead">
+          DiskForge separates Physically Free, Purgeable, and Available APFS bytes at the syscall
+          level — then routes safe developer cache reclamation through macOS Trash with zero telemetry.
+        </p>
+        <div class="hero-actions">
+          <a href={release.dmgUrl} class="btn-primary">
+            Download v{release.version} (.dmg)
+          </a>
+          <a href="/docs/getting-started" class="btn-secondary">Read the Docs</a>
+        </div>
+        <CopyCommand command={HOMEBREW_ONELINE_CMD} />
+        <div class="hero-meta">
+          <span>Apple Silicon (arm64)</span>
+          <span>macOS 14.0+ Sonoma</span>
+          <span>{release.dmgSize}</span>
+          <span>Offline · Zero Telemetry</span>
+        </div>
+      </div>
+
+      <aside class="instrument-card" aria-label="Illustrative APFS block map readout">
+        <div class="instrument-bar">
+          <span>/System/Volumes/Data · APFS</span>
+          <span style="color: var(--accent-primary);">READOUT MODEL</span>
+        </div>
+        <div class="instrument-body">
+          <div class="instrument-kpis">
+            <div class="kpi-cell">
+              <div class="kpi-label">Physical Free</div>
+              <div class="kpi-value kpi-safe">84.2 GB</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-label">Purgeable</div>
+              <div class="kpi-value kpi-purge">38.6 GB</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-label">Available</div>
+              <div class="kpi-value kpi-avail">122.8 GB</div>
+            </div>
+          </div>
+
+          <div class="block-map" role="img" aria-label="Grid showing protected, review, danger, safe, purgeable, and physically free APFS sectors">
+            {blocks.map((kind) => (
+              <span class:list={['blk', kind]} />
+            ))}
+          </div>
+
+          <div class="legend-row">
+            <span class="legend-item"><i class="swatch" style="background: var(--tier-safe);"></i>Safe Cache</span>
+            <span class="legend-item"><i class="swatch" style="background: var(--tier-purgeable);"></i>Purgeable</span>
+            <span class="legend-item"><i class="swatch" style="background: var(--tier-review);"></i>Review</span>
+            <span class="legend-item"><i class="swatch" style="background: var(--tier-danger);"></i>Danger</span>
+            <span class="legend-item"><i class="swatch" style="background: var(--tier-protected);"></i>Protected</span>
+          </div>
+          <p class="mono" style="font-size: 0.68rem; color: var(--text-muted); margin: 12px 0 0;">
+            Illustrative values · Actual counts read via Darwin getattrlistbulk()
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="apfs-honesty">
+    <div class="container">
+      <p class="eyebrow">01 · APFS Mathematical Honesty</p>
+      <h2 class="section-title">Stop guessing why Finder and df disagree.</h2>
+      <p class="section-lead">
+        macOS blends truly unallocated blocks with OS-reclaimable caches and local snapshots. DiskForge
+        keeps all three accounting buckets distinct and skips dataless cloud placeholders so scans never
+        trigger accidental iCloud downloads.
+      </p>
+      <div class="grid-3">
+        <article class="panel card-pad">
+          <div class="mono" style="font-size: 0.74rem; color: var(--tier-safe); margin-bottom: 8px;">PHYSICALLY FREE</div>
+          <h3 class="card-title">Immediately writable bytes</h3>
+          <p class="card-copy">
+            Blocks with zero active allocation on the APFS container — no eviction lag, no snapshot pin blocking writes.
+          </p>
+        </article>
+        <article class="panel card-pad">
+          <div class="mono" style="font-size: 0.74rem; color: var(--tier-purgeable); margin-bottom: 8px;">PURGEABLE</div>
+          <h3 class="card-title">OS-managed reclaimable pool</h3>
+          <p class="card-copy">
+            Space macOS says it may free under storage pressure (caches, Time Machine local snapshots, eviction targets).
+          </p>
+        </article>
+        <article class="panel card-pad">
+          <div class="mono" style="font-size: 0.74rem; color: var(--text-primary); margin-bottom: 8px;">AVAILABLE &amp; DEDUPLICATED</div>
+          <h3 class="card-title">Honest reclaimable estimates</h3>
+          <p class="card-copy">
+            Deduplicates firmlinks, APFS clones, and hard-linked stores (pnpm/Bun) while respecting <code>SF_DATALESS</code> flags.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="risk-tiers">
+    <div class="container">
+      <p class="eyebrow">02 · Four-Tier Risk Framing</p>
+      <h2 class="section-title">Every cleanable path carries an explicit blast radius.</h2>
+      <p class="section-lead">
+        Direct removals go to macOS Trash (preserving Finder Put Back). Sensitive credentials, source history,
+        and AI coding transcripts sit on a hard-blocked deny-list inside the Go core sidecar.
+      </p>
+      <div class="grid-4">
+        <article class="panel card-pad tier-card tier-safe">
+          <span class="tier-tag" style="color: var(--tier-safe);">Safe</span>
+          <h3 class="card-title">Regenerable caches</h3>
+          <p class="card-copy">Pure build/download caches rebuilt automatically on demand when the owning tool is closed.</p>
+          <ul class="tier-paths">
+            <li>Xcode DerivedData</li>
+            <li>go-build / uv / pip</li>
+            <li>npm / cargo / gradle</li>
+          </ul>
+        </article>
+        <article class="panel card-pad tier-card tier-review">
+          <span class="tier-tag" style="color: var(--tier-review);">Review</span>
+          <h3 class="card-title">High-cost rebuilds</h3>
+          <p class="card-copy">Large artifacts that are safe only if you are willing to re-download images, SDKs, or models.</p>
+          <ul class="tier-paths">
+            <li>Container build cache</li>
+            <li>Old simulator runtimes</li>
+            <li>Inactive AI weights</li>
+          </ul>
+        </article>
+        <article class="panel card-pad tier-card tier-danger">
+          <span class="tier-tag" style="color: var(--tier-danger);">Danger</span>
+          <h3 class="card-title">Stateful data</h3>
+          <p class="card-copy">Volumes, VM disks, and user state requiring explicit review and a pre-flight command manifest.</p>
+          <ul class="tier-paths">
+            <li>Unmounted VM disks</li>
+            <li>Docker named volumes</li>
+            <li>Orphan app state</li>
+          </ul>
+        </article>
+        <article class="panel card-pad tier-card tier-protected">
+          <span class="tier-tag" style="color: var(--tier-protected);">Protected</span>
+          <h3 class="card-title">Hard Deny-List</h3>
+          <p class="card-copy">Cannot be selected or staged for removal under any mode, enforced in the sidecar rules engine.</p>
+          <ul class="tier-paths">
+            <li>~/.ssh, ~/.aws, .env</li>
+            <li>.git &amp; Keychains</li>
+            <li>~/.claude &amp; ~/.codex</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="developer-reclamation">
+    <div class="container">
+      <p class="eyebrow">03 · Developer &amp; Local AI Reclamation</p>
+      <h2 class="section-title">Built for modern multi-runtime workstations.</h2>
+      <p class="section-lead">
+        Inspect container runtimes over their Unix domain sockets, guard running IDEs with Process Guard,
+        and preview every delegated CLI command before execution.
+      </p>
+      <div class="grid-3">
+        <article class="panel card-pad">
+          <h3 class="card-title">Containers &amp; Sparse VM Disks</h3>
+          <p class="card-copy">
+            Queries Docker, OrbStack, Colima, and Podman via <code>/system/df</code> over Unix sockets and compares apparent vs. physical <code>lstat</code> blocks.
+          </p>
+        </article>
+        <article class="panel card-pad">
+          <h3 class="card-title">Toolchains &amp; Process Guard</h3>
+          <p class="card-copy">
+            Measures Xcode, Go, Rust, Node/pnpm/Bun, Python/uv, Gradle, and Homebrew caches — blocking live mutations while their processes run.
+          </p>
+        </article>
+        <article class="panel card-pad">
+          <h3 class="card-title">Local AI Models</h3>
+          <p class="card-copy">
+            Surfaces oversized local model stores alongside explicit rebuild notes so you never delete active weights by accident.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="hud-privacy">
+    <div class="container grid-2">
+      <article class="panel card-pad">
+        <p class="eyebrow">04 · Menu Bar HUD</p>
+        <h2 class="card-title" style="font-size: 1.3rem;">Instant readout with <span class="mono" style="color: var(--accent-primary);">⌘⇧D</span></h2>
+        <p class="card-copy" style="margin-bottom: 14px;">
+          Summon the native macOS popover from the tray icon or global shortcut to inspect live APFS pressure
+          and open the full dashboard only when you need deep forensics.
+        </p>
+        <a href="/docs/getting-started" class="mono" style="font-size: 0.82rem; color: var(--accent-primary);">
+          Explore Getting Started →
+        </a>
+      </article>
+      <article class="panel card-pad">
+        <p class="eyebrow">05 · Privacy &amp; Local Security</p>
+        <h2 class="card-title" style="font-size: 1.3rem;">Offline-first. Zero telemetry.</h2>
+        <p class="card-copy" style="margin-bottom: 14px;">
+          The UI talks to the Rust host via typed Tauri v2 commands, and the Rust host talks to the Go sidecar
+          over a <code>0600</code> Unix domain socket with a 256-bit per-session token. History lives strictly in
+          <code>~/Library/Application Support/DiskForge/history.db</code>.
+        </p>
+        <a href="/docs/security-privacy" class="mono" style="font-size: 0.82rem; color: var(--accent-primary);">
+          Read Security Architecture →
+        </a>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

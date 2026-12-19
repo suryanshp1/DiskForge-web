@@ -1,0 +1,26 @@
+---
+title: Risk Tiers
+description: Safe, Review, Danger, and the hard-blocked Protected Deny-List enforced inside the Go core sidecar.
+section: Safety
+order: 4
+---
+
+Every path discovered by DiskForge is classified by `core/internal/rules` into one of four explicit risk tiers, each paired with a plain-English rebuild note.
+
+| Tier | Color | Meaning | Examples |
+| :--- | :--- | :--- | :--- |
+| **Safe** | `#34d399` | Pure download or build cache rebuilt automatically on demand | Xcode `DerivedData`, `go-build`, `~/.cache/uv`, `~/.cache/pip`, `~/.npm/_cacache`, Homebrew cache, `~/.cargo/registry/cache`, `~/.gradle/caches` |
+| **Review** | `#fbbf24` | Reclaimable, but expensive or slow to re-download/rebuild | Container build caches, old simulator runtimes, inactive local AI weights |
+| **Danger** | `#f87171` | Stateful artifacts requiring careful inspection and explicit manifest approval | Named container volumes, unmounted VM disks, orphan app state |
+| **Protected** | `#94a3b8` | Hard-blocked by the sidecar Deny-List; cannot be selected or staged | SIP roots, credentials, `.git`, AI transcripts |
+
+## Protected Deny-List
+
+Hard protection is enforced in the Go sidecar (`IsHardProtected`), not just in the UI:
+
+- **System prefixes:** `/System`, `/bin`, `/sbin`, `/usr`, `/Library/Apple`, `/private/var/db`, `/private/var/vm`
+- **Root user folders:** `~`, `~/Documents`, `~/Desktop`, `~/Downloads`, `~/Library`, `~/Library/Application Support`, `~/Library/Group Containers`
+- **Credentials & AI agent state:** `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.kube`, `~/.claude`, `~/.codex`, `~/Library/Keychains`, `~/Library/Application Support/Cursor/User/globalStorage`, `~/Library/Application Support/Cursor/User/workspaceStorage`, `~/Library/Application Support/Claude`
+- **Sensitive filenames:** `.git`, `.env`, `.env.local`, `id_rsa`, `id_ed25519`
+
+Protected entries are surfaced for visibility only and can never be sent to Trash or staged for CLI removal.

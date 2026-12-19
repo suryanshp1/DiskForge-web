@@ -1,0 +1,29 @@
+---
+title: Getting Started
+description: Run your first APFS-honest scan, understand Physical Free vs. Purgeable space, and use the Menu Bar HUD.
+section: Start
+order: 1
+---
+
+DiskForge gives Apple Silicon macOS developers a truthful view of APFS storage without deleting files behind your back.
+
+## First Scan
+
+1. Launch **DiskForge** from `/Applications`.
+2. Let the initial scan complete across your home and developer directories.
+3. Compare the three top-level storage metrics against `diskutil apfs list`:
+   - **Physically Free**: unallocated APFS blocks available immediately for writes.
+   - **Purgeable**: caches, local Time Machine snapshots, and OS-evictable data.
+   - **Available**: combined capacity macOS reports to Finder (Physical Free + Purgeable).
+
+DiskForge reads directories with Darwin `getattrlistbulk()` and ignores `SF_DATALESS` placeholders so scans never force iCloud Drive downloads.
+
+## Menu Bar HUD
+
+Press `⌘⇧D` anywhere (or click the DiskForge tray icon) to toggle the native popover HUD. Use it to check live APFS pressure and jump into the full dashboard when space runs low.
+
+## Recommended Next Steps
+
+- Review [Installation](/docs/installation) for Homebrew and Gatekeeper steps.
+- Enable [Full Disk Access](/docs/full-disk-access) if you want visibility into protected folders such as `~/Library/Mail`.
+- Learn how cleanups are classified in [Risk Tiers](/docs/risk-tiers).

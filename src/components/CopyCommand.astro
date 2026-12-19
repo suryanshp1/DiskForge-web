@@ -1,0 +1,11 @@
+---
+interface Props {
+  command: string;
+  label?: string;
+}
+const { command, label = 'Copy' } = Astro.props;
+---
+<div class="cmd-well">
+  <span class="cmd-text"><span class="cmd-prompt">$</span>{command}</span>
+  <button type="button" class="copy-btn" data-copy={command}>{label}</button>
+</div>

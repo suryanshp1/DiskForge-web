@@ -1,0 +1,23 @@
+---
+title: Security and Privacy
+description: Local-only architecture, capability isolation, authenticated IPC, zero telemetry, and vulnerability reporting.
+section: Safety
+order: 7
+---
+
+DiskForge is **offline-first** with **zero telemetry**. It never uploads file paths, scan summaries, usage analytics, or crash reports.
+
+## Architecture Isolation
+
+- **WebView Capability Gate:** The Svelte 5 / WKWebView frontend has no raw shell or arbitrary filesystem write access. Mutations pass through typed Tauri v2 commands scoped under `src-tauri/capabilities/`.
+- **Authenticated Local IPC:** The Rust host communicates with the `diskforge-core` Go sidecar over a private per-user Unix domain socket (`0600` permissions) protected by a 256-bit per-session token.
+- **Parent-Death Pipe:** `diskforge-core` monitors `stdin` (`--watch-stdin=true`) and shuts down cleanly when the host exits.
+- **Local Ledger:** Historical scan metrics stay in `~/Library/Application Support/DiskForge/history.db`.
+
+## Minimal Entitlements
+
+DiskForge runs outside the Mac App Sandbox and requests only one Hardened Runtime entitlement: `com.apple.security.automation.apple-events` (used to ask running developer apps to quit cleanly before clearing their caches).
+
+## Reporting Vulnerabilities
+
+Do **not** open public GitHub issues for security bugs. Report deny-list bypasses, symlink/traversal issues, IPC token exposure, or command-injection risks privately via [GitHub Security Advisories](https://github.com/suryanshp1/DiskForge-app/security/advisories).

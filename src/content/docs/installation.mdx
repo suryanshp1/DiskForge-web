@@ -1,0 +1,48 @@
+---
+title: Installation
+description: Install DiskForge via Homebrew Cask or DMG on Apple Silicon Macs running macOS 14.0+ (Sonoma).
+section: Start
+order: 2
+---
+
+Prebuilt `v1.0.0` releases target **Apple Silicon (`arm64`)** on **macOS 14.0+ (Sonoma)**. Intel (`x86_64`) Macs must build from source.
+
+## Homebrew (Recommended)
+
+```bash
+brew install --cask suryanshp1/tap/diskforge
+```
+
+To upgrade later:
+
+```bash
+brew update && brew upgrade --cask diskforge
+```
+
+To uninstall completely (including `history.db`, caches, preferences, and WebKit state):
+
+```bash
+brew uninstall --cask --zap diskforge
+```
+
+## Direct DMG Download
+
+Download `DiskForge_X.Y.Z_aarch64.dmg` and its `.sha256` file from the [Download page](/download), then verify before mounting:
+
+```bash
+shasum -a 256 -c DiskForge_1.0.0_aarch64.dmg.sha256
+```
+
+Drag **DiskForge.app** into `/Applications`.
+
+## First-Launch Gatekeeper Notice
+
+`v1.0.0` releases are **ad-hoc signed** (not notarized with an Apple Developer ID). Because macOS preserves quarantine attributes on downloaded apps, Gatekeeper may block first launch or say the app is “damaged”.
+
+Clear the quarantine attribute once:
+
+```bash
+xattr -cr /Applications/DiskForge.app
+```
+
+> Note: Ad-hoc signed builds change signing identity on every release, so macOS resets [Full Disk Access](/docs/full-disk-access) after each upgrade.

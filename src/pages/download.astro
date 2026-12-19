@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CopyCommand from '../components/CopyCommand.astro';
+import {
+  GATEKEEPER_CMD,
+  getLatestRelease,
+  HOMEBREW_ONELINE_CMD,
+  HOMEBREW_UPGRADE_CMD,
+  RELEASES_URL,
+} from '../lib/github';
+
+const release = await getLatestRelease();
+---
+<BaseLayout
+  title={`Download DiskForge v${release.version} — macOS Apple Silicon`}
+  description={`Download DiskForge v${release.version} for macOS 14.0+ on Apple Silicon. Includes SHA-256 checksum, Homebrew install, and Gatekeeper steps.`}
+  version={release.version}
+>
+  <section class="hero" style="padding-bottom: 48px;">
+    <div class="container">
+      <p class="eyebrow"><span class="eyebrow-dot"></span>Latest Release · {release.tag}</p>
+      <h1 class="hero-title" style="font-size: clamp(2rem, 4vw, 3.1rem);">
+        Download DiskForge <span class="accent">v{release.version}</span>
+      </h1>
+      <p class="hero-lead">
+        Prebuilt releases target <strong>Apple Silicon (arm64)</strong> running macOS 14.0 (Sonoma) or newer.
+        Intel (<code>x86_64</code>) Macs can build from source.
+      </p>
+
+      <div class="hero-actions">
+        <a href={release.dmgUrl} class="btn-primary">Download {release.dmgName}</a>
+        <a href={release.releaseNotesUrl} class="btn-secondary" rel="noopener noreferrer">Release Notes</a>
+        <a href={RELEASES_URL} class="btn-secondary" rel="noopener noreferrer">All Releases</a>
+      </div>
+
+      <div class="panel" style="margin-top: 28px; overflow-x: auto;">
+        <table class="spec-table">
+          <tbody>
+            <tr>
+              <th>Version</th>
+              <td class="mono">{release.tag}</td>
+            </tr>
+            <tr>
+              <th>Artifact</th>
+              <td class="mono">{release.dmgName}</td>
+            </tr>
+            <tr>
+              <th>Size</th>
+              <td class="mono">{release.dmgSize}</td>
+            </tr>
+            <tr>
+              <th>SHA-256</th>
+              <td class="mono" style="word-break: break-all;">{release.sha256}</td>
+            </tr>
+            <tr>
+              <th>Published</th>
+              <td class="mono">{release.publishedAt} ({release.source === 'github' ? 'GitHub Release' : 'fallback metadata'})</td>
+            </tr>
+            <tr>
+              <th>Minimum macOS</th>
+              <td>macOS 14.0 (Sonoma)</td>
+            </tr>
+            <tr>
+              <th>Architecture</th>
+              <td class="mono">aarch64-apple-darwin (Apple Silicon only)</td>
+            </tr>
+            <tr>
+              <th>Signing</th>
+              <td>Ad-hoc signed (not notarized with an Apple Developer ID)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 48px;">
+    <div class="container grid-2">
+      <article class="panel card-pad">
+        <p class="eyebrow">Option A · Homebrew</p>
+        <h2 class="card-title" style="font-size: 1.2rem; margin-bottom: 12px;">Install via suryanshp1/tap</h2>
+        <CopyCommand command={HOMEBREW_ONELINE_CMD} />
+        <p class="card-copy" style="margin: 14px 0 8px;">Upgrade later:</p>
+        <CopyCommand command={HOMEBREW_UPGRADE_CMD} />
+      </article>
+
+      <article class="panel card-pad">
+        <p class="eyebrow">Option B · Gatekeeper (Ad-hoc Builds)</p>
+        <h2 class="card-title" style="font-size: 1.2rem; margin-bottom: 12px;">Clear download quarantine once</h2>
+        <p class="card-copy" style="margin-bottom: 12px;">
+          Because v1.0.0 is ad-hoc signed, macOS Gatekeeper may report the app as “damaged” on first launch.
+          Clear the quarantine attribute after moving DiskForge to <code>/Applications</code>:
+        </p>
+        <CopyCommand command={GATEKEEPER_CMD} />
+      </article>
+    </div>
+
+    <div class="container" style="margin-top: 24px;">
+      <div class="notice">
+        <strong>Full Disk Access on upgrades:</strong> Ad-hoc signed builds change code signature identity on
+        every release, so macOS revokes Full Disk Access after each <code>brew upgrade --cask diskforge</code>.
+        Re-enable it in <strong>System Settings → Privacy &amp; Security → Full Disk Access → DiskForge</strong>.
+      </div>
+    </div>
+
+    <div class="container" style="margin-top: 24px;">
+      <div class="panel card-pad">
+        <p class="eyebrow">Verify Checksum</p>
+        <CopyCommand command={`shasum -a 256 -c ${release.dmgName}.sha256`} />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

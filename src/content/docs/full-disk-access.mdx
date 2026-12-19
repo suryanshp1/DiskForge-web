@@ -1,0 +1,31 @@
+---
+title: Full Disk Access
+description: How DiskForge probes Full Disk Access, what changes when granted, and why ad-hoc upgrades reset TCC permissions.
+section: Start
+order: 3
+---
+
+DiskForge works in **FDA-optional mode** out of the box. Home directories, Xcode, Node/pnpm/Bun, Python, Rust, Go, Docker/OrbStack/Colima/Podman, and local AI stores are inspectable without Full Disk Access.
+
+## What Full Disk Access Unlocks
+
+Granting Full Disk Access allows DiskForge to inspect TCC-protected user data such as `~/Library/Mail`, `~/Library/Messages`, Safari caches, and deeper System Data locations.
+
+DiskForge checks FDA status with a benign read probe on `~/Library/Mail` — it never triggers intrusive OS authorization dialogs.
+
+## How to Enable It
+
+1. Open **System Settings → Privacy & Security → Full Disk Access**.
+2. Click **+** (or toggle on) **DiskForge**.
+3. Quit and reopen DiskForge.
+
+## Upgrade Caveat (Ad-hoc Signed Builds)
+
+Because `v1.0.0` is ad-hoc signed, every new build receives a different code signature CDHash. macOS TCC treats it as a new binary and **revokes Full Disk Access on every `brew upgrade --cask diskforge`**.
+
+After upgrading:
+
+1. Run `xattr -cr /Applications/DiskForge.app` if Gatekeeper prompts.
+2. Toggle **DiskForge** back on in **System Settings → Privacy & Security → Full Disk Access**.
+
+> Once DiskForge ships with a paid Apple Developer ID certificate, signing identity remains stable across upgrades and Full Disk Access will persist automatically.

@@ -1,0 +1,68 @@
+---
+title: Release Guide
+description: Maintainer runbook for bumping versions, tagging releases, smoke-testing DMGs, and handling rollbacks.
+section: Maintainers
+order: 8
+---
+
+This runbook mirrors the automated pipeline in `suryanshp1/DiskForge-app`.
+
+## 1. Pre-Release Verification (Apple Silicon)
+
+```bash
+git checkout main && git pull origin main
+pnpm install --frozen-lockfile
+
+(cd core && CGO_ENABLED=1 go test ./...)
+pnpm check
+pnpm build
+(cd src-tauri && cargo check --locked && cargo test --locked)
+
+# Local dry-run packaging (ad-hoc signed, outputs release/)
+./script/build-dmg.sh --out-dir release
+```
+
+## 2. Bump Version
+
+Keep `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `src-tauri/Cargo.lock` in sync:
+
+```bash
+./script/bump-version.sh X.Y.Z
+git add package.json src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock
+git commit -m "chore(release): bump version to vX.Y.Z"
+git push origin main
+```
+
+Update `SECURITY.md` supported versions when the major or minor version changes.
+
+## 3. Tag and Release
+
+```bash
+git tag -a "vX.Y.Z" -m "Release vX.Y.Z"
+git push origin "vX.Y.Z"
+```
+
+`release-macos.yml` automatically validates the tag against all manifests, runs tests, builds the version-stamped sidecar and `.app` with `--no-sign`, signs inside-out (ad-hoc or Developer ID + notarization), generates `DiskForge_X.Y.Z_aarch64.dmg` + `.sha256`, publishes the GitHub Release, updates `suryanshp1/homebrew-tap/Casks/diskforge.rb`, and dispatches `release_published` to `DiskForge-web`.
+
+## 4. Post-Release Smoke Test
+
+```bash
+V=X.Y.Z
+gh release download "v$V" -R suryanshp1/DiskForge-app -p "DiskForge_${V}_aarch64.dmg*"
+shasum -a 256 -c "DiskForge_${V}_aarch64.dmg.sha256"
+
+hdiutil attach "DiskForge_${V}_aarch64.dmg" -nobrowse -readonly
+APP=/Volumes/DiskForge/DiskForge.app
+codesign --verify --deep --strict --verbose=2 "$APP"
+codesign -d --entitlements - "$APP" | grep -q apple-events
+lipo -archs "$APP/Contents/MacOS/diskforge-core"
+"$APP/Contents/MacOS/diskforge-core" --version
+plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist"
+hdiutil detach /Volumes/DiskForge
+```
+
+## 5. Hotfix and Rollback
+
+- **CI failed before publishing:** fix on `main`, delete the tag (`git tag -d vX.Y.Z && git push origin :refs/tags/vX.Y.Z`), re-tag, and push.
+- **Broken release already public:** never reuse a published tag. Mark the release as **Pre-release**, revert the tap commit in `homebrew-tap`, fix the bug, and ship `vX.Y.(Z+1)`.
+- **Data-safety bug (P0):** yank the release immediately, publish a GitHub Security Advisory, and add a warning banner to `DiskForge-web`.

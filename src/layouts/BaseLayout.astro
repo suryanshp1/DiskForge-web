@@ -1,0 +1,78 @@
+---
+import '../styles/global.css';
+import BrandMark from '../components/BrandMark.astro';
+import { FALLBACK_VERSION, REPO_URL, SECURITY_URL, SITE_URL } from '../lib/github';
+
+interface Props {
+  title: string;
+  description?: string;
+  version?: string;
+}
+
+const {
+  title,
+  description = 'APFS-honest, Trash-first, offline-first macOS storage intelligence and developer cache reclamation.',
+  version = FALLBACK_VERSION,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, SITE_URL).toString();
+const path = Astro.url.pathname;
+const isDocs = path.startsWith('/docs');
+const isDownload = path.startsWith('/download');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${SITE_URL}/og-image.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${SITE_URL}/og-image.png`} />
+    <meta name="theme-color" content="#0d0f12" />
+    <script is:inline src="/copy.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand-link">
+          <BrandMark size={20} />
+          <span>DiskForge</span>
+          <span class="brand-ver">v{version}</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/docs" class:list={['nav-link', { active: isDocs }]}>Docs</a>
+          <a href="/download" class:list={['nav-link', { active: isDownload }]}>Download</a>
+          <a href={REPO_URL} class="nav-link hide-sm" rel="noopener noreferrer">GitHub</a>
+          <a href="/download" class="nav-cta">Get v{version}</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>DiskForge · MIT License · macOS 14.0+ · Apple Silicon</span>
+        <div class="footer-links">
+          <a href="/docs/getting-started">Getting Started</a>
+          <a href="/docs/full-disk-access">Full Disk Access</a>
+          <a href="/docs/security-privacy">Privacy</a>
+          <a href={SECURITY_URL} rel="noopener noreferrer">Security Advisories</a>
+          <a href={REPO_URL} rel="noopener noreferrer">Source</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+---
+title: Trash and Restore
+description: Why direct filesystem cleanups route to macOS Trash and how to restore items via Finder Put Back.
+section: Safety
+order: 6
+---
+
+DiskForge defaults to **reversible removal**. Direct filesystem deletions are moved to the macOS Trash rather than unlinked permanently.
+
+## Restoring a File or Folder
+
+1. Open **Trash** from the Dock.
+2. Select the item moved by DiskForge.
+3. Press `⌘⌫` or right-click and choose **Put Back** — macOS returns it to its original path.
+
+## When Space Actually Frees
+
+Moving an item to Trash does **not** immediately increase Physically Free APFS space until Trash is emptied. This is intentional: safety comes before immediate byte recovery.
+
+## Exceptions (CLI-Delegated Cleanups)
+
+Some reclaim actions (for example, Docker build cache pruning via the engine API/CLI) cannot be placed in macOS Trash. Those actions always appear inside the pre-flight command manifest so you approve the exact command before execution.

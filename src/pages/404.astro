@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="404 — Sector Not Found · DiskForge" description="The requested page does not exist.">
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow" style="color: var(--tier-danger);">ENOENT · 404</p>
+      <h1 class="hero-title" style="font-size: clamp(2rem, 4vw, 3rem);">Sector not found.</h1>
+      <p class="hero-lead">This path does not exist on diskforge-web.pages.dev.</p>
+      <div class="hero-actions">
+        <a href="/" class="btn-primary">Return Home</a>
+        <a href="/docs" class="btn-secondary">Browse Docs</a>
+        <a href="/download" class="btn-secondary">Download</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
