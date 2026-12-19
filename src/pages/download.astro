@@ -16,24 +16,28 @@ const release = await getLatestRelease();
   description={`Download DiskForge v${release.version} for macOS 14.0+ on Apple Silicon. Includes SHA-256 checksum, Homebrew install, and Gatekeeper steps.`}
   version={release.version}
 >
-  <section class="hero" style="padding-bottom: 48px;">
+  <section class="hero-band" style="padding-bottom: 64px;">
     <div class="container">
-      <p class="eyebrow"><span class="eyebrow-dot"></span>Latest Release · {release.tag}</p>
-      <h1 class="hero-title" style="font-size: clamp(2rem, 4vw, 3.1rem);">
-        Download DiskForge <span class="accent">v{release.version}</span>
-      </h1>
-      <p class="hero-lead">
-        Prebuilt releases target <strong>Apple Silicon (arm64)</strong> running macOS 14.0 (Sonoma) or newer.
-        Intel (<code>x86_64</code>) Macs can build from source.
-      </p>
+      <div class="hero-center" style="max-width: 760px;">
+        <p class="label-pill">
+          <span class="label-dot" aria-hidden="true"></span>
+          Latest Release · {release.tag}
+        </p>
+        <h1 class="hero-display hero-title" style="font-size: clamp(2.4rem, 5vw, 3.9rem);">
+          Download DiskForge <span class="accent">v{release.version}</span>
+        </h1>
+        <p class="body-large hero-lead">
+          Prebuilt releases target <strong>Apple Silicon (arm64)</strong> running macOS 14.0 (Sonoma) or newer. Intel (<code>x86_64</code>) Macs can build from source.
+        </p>
 
-      <div class="hero-actions">
-        <a href={release.dmgUrl} class="btn-primary">Download {release.dmgName}</a>
-        <a href={release.releaseNotesUrl} class="btn-secondary" rel="noopener noreferrer">Release Notes</a>
-        <a href={RELEASES_URL} class="btn-secondary" rel="noopener noreferrer">All Releases</a>
+        <div class="hero-actions">
+          <a href={release.dmgUrl} class="btn-primary">Download {release.dmgName}</a>
+          <a href={release.releaseNotesUrl} class="btn-secondary" rel="noopener noreferrer">Release Notes</a>
+          <a href={RELEASES_URL} class="btn-ghost" rel="noopener noreferrer">All Releases</a>
+        </div>
       </div>
 
-      <div class="panel" style="margin-top: 28px; overflow-x: auto;">
+      <div class="spec-card" style="max-width: 920px; margin: 40px auto 0;">
         <table class="spec-table">
           <tbody>
             <tr>
@@ -74,38 +78,36 @@ const release = await getLatestRelease();
     </div>
   </section>
 
-  <section class="section" style="padding-top: 48px;">
-    <div class="container grid-2">
-      <article class="panel card-pad">
-        <p class="eyebrow">Option A · Homebrew</p>
-        <h2 class="card-title" style="font-size: 1.2rem; margin-bottom: 12px;">Install via suryanshp1/tap</h2>
-        <CopyCommand command={HOMEBREW_ONELINE_CMD} />
-        <p class="card-copy" style="margin: 14px 0 8px;">Upgrade later:</p>
-        <CopyCommand command={HOMEBREW_UPGRADE_CMD} />
-      </article>
+  <section class="section-interior surface-white">
+    <div class="container">
+      <div class="grid-2">
+        <article class="feature-card">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Option A · Homebrew</p>
+          <h2 class="headline" style="font-size: 1.75rem;">Install via suryanshp1/tap</h2>
+          <CopyCommand command={HOMEBREW_ONELINE_CMD} />
+          <p class="body-small" style="margin-top: 8px;">Upgrade later:</p>
+          <CopyCommand command={HOMEBREW_UPGRADE_CMD} tone="light" />
+        </article>
 
-      <article class="panel card-pad">
-        <p class="eyebrow">Option B · Gatekeeper (Ad-hoc Builds)</p>
-        <h2 class="card-title" style="font-size: 1.2rem; margin-bottom: 12px;">Clear download quarantine once</h2>
-        <p class="card-copy" style="margin-bottom: 12px;">
-          Because v1.0.0 is ad-hoc signed, macOS Gatekeeper may report the app as “damaged” on first launch.
-          Clear the quarantine attribute after moving DiskForge to <code>/Applications</code>:
-        </p>
-        <CopyCommand command={GATEKEEPER_CMD} />
-      </article>
-    </div>
-
-    <div class="container" style="margin-top: 24px;">
-      <div class="notice">
-        <strong>Full Disk Access on upgrades:</strong> Ad-hoc signed builds change code signature identity on
-        every release, so macOS revokes Full Disk Access after each <code>brew upgrade --cask diskforge</code>.
-        Re-enable it in <strong>System Settings → Privacy &amp; Security → Full Disk Access → DiskForge</strong>.
+        <article class="feature-card">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Option B · Gatekeeper (Ad-hoc Builds)</p>
+          <h2 class="headline" style="font-size: 1.75rem;">Clear download quarantine once</h2>
+          <p class="feature-copy">
+            Because v{release.version} is ad-hoc signed, macOS Gatekeeper may report the app as “damaged” on first launch. Clear the quarantine attribute after moving DiskForge to <code>/Applications</code>:
+          </p>
+          <CopyCommand command={GATEKEEPER_CMD} />
+        </article>
       </div>
-    </div>
 
-    <div class="container" style="margin-top: 24px;">
-      <div class="panel card-pad">
-        <p class="eyebrow">Verify Checksum</p>
+      <div class="notice" style="margin-top: 28px;">
+        <strong>Full Disk Access on upgrades:</strong> Ad-hoc signed builds change code signature identity on every release, so macOS revokes Full Disk Access after each <code>brew upgrade --cask diskforge</code>. Re-enable it in <strong>System Settings → Privacy &amp; Security → Full Disk Access → DiskForge</strong>.
+      </div>
+
+      <div class="feature-card feature-card-warm" style="margin-top: 24px;">
+        <p class="eyebrow" style="margin-bottom: 4px;"><span class="eyebrow-dot" aria-hidden="true"></span>Verify Checksum</p>
+        <p class="feature-copy" style="margin-bottom: 4px;">
+          Confirm the downloaded disk image matches the published SHA-256 digest before installing.
+        </p>
         <CopyCommand command={`shasum -a 256 -c ${release.dmgName}.sha256`} />
       </div>
     </div>

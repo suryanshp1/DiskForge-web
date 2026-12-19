@@ -16,6 +16,10 @@ const { Content } = await render(entry);
 const release = await getLatestRelease();
 const entries = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
 const sections = ['Start', 'Safety', 'Workflows', 'Maintainers'] as const;
+
+const currentIndex = entries.findIndex((e) => e.id === entry.id);
+const prevEntry = currentIndex > 0 ? entries[currentIndex - 1] : null;
+const nextEntry = currentIndex >= 0 && currentIndex < entries.length - 1 ? entries[currentIndex + 1] : null;
 ---
 <BaseLayout
   title={`${entry.data.title} — DiskForge Docs`}
@@ -47,13 +51,32 @@ const sections = ['Start', 'Safety', 'Workflows', 'Maintainers'] as const;
       })}
     </aside>
 
-    <article class="prose">
-      <p class="eyebrow">{entry.data.section}</p>
-      <h1>{entry.data.title}</h1>
-      <p style="font-size: 1.05rem; color: var(--text-secondary); margin-bottom: 1.6em;">
-        {entry.data.description}
-      </p>
-      <Content />
+    <article class="docs-article-card">
+      <div class="prose">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>{entry.data.section}</p>
+        <h1>{entry.data.title}</h1>
+        <p class="body-large" style="margin-bottom: 2em;">
+          {entry.data.description}
+        </p>
+        <Content />
+
+        {(prevEntry || nextEntry) && (
+          <nav class="docs-pager" aria-label="Documentation pagination">
+            {prevEntry && (
+              <a href={`/docs/${prevEntry.id}`} class="pager-link prev" style="text-decoration: none;">
+                <span class="pager-dir">← Previous</span>
+                <span class="pager-title">{prevEntry.data.title}</span>
+              </a>
+            )}
+            {nextEntry && (
+              <a href={`/docs/${nextEntry.id}`} class="pager-link next" style="text-decoration: none;">
+                <span class="pager-dir">Next →</span>
+                <span class="pager-title">{nextEntry.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )}
+      </div>
     </article>
   </div>
 </BaseLayout>

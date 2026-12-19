@@ -32,24 +32,25 @@ const sections = ['Start', 'Safety', 'Workflows', 'Maintainers'] as const;
       })}
     </aside>
 
-    <div class="prose">
-      <p class="eyebrow"><span class="eyebrow-dot"></span>Documentation</p>
-      <h1>DiskForge Manual</h1>
-      <p>
-        Complete operational guides for installing, verifying, and safely reclaiming APFS storage with
-        DiskForge v{release.version}.
-      </p>
+    <div class="docs-article-card">
+      <div class="prose" style="max-width: none;">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Documentation</p>
+        <h1>DiskForge Manual</h1>
+        <p class="body-large" style="margin-bottom: 32px;">
+          Complete operational guides for installing, verifying, and safely reclaiming APFS storage with DiskForge v{release.version}.
+        </p>
 
-      <div class="grid-2" style="margin-top: 28px;">
-        {entries.map((item) => (
-          <a href={`/docs/${item.id}`} class="panel card-pad" style="text-decoration: none;">
-            <span class="mono" style="font-size: 0.7rem; color: var(--accent-primary); text-transform: uppercase; letter-spacing: 0.08em;">
-              {item.data.section}
-            </span>
-            <h3 class="card-title" style="margin-top: 6px;">{item.data.title}</h3>
-            <p class="card-copy">{item.data.description}</p>
-          </a>
-        ))}
+        <div class="grid-2" style="margin-top: 8px;">
+          {entries.map((item) => (
+            <a href={`/docs/${item.id}`} class="feature-card feature-card-warm" style="text-decoration: none;">
+              <span class="feature-tag" style="color: var(--action-ink);">{item.data.section}</span>
+              <h2 class="feature-title" style="border: 0; margin: 0; padding: 0; font-size: 1.25rem;">
+                {item.data.title}
+              </h2>
+              <p class="feature-copy">{item.data.description}</p>
+            </a>
+          ))}
+        </div>
       </div>
     </div>
   </div>

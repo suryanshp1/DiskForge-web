@@ -26,9 +26,29 @@
       });
     }
   }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', attachCopyHandlers);
-  } else {
+
+  function attachHeaderScrollState() {
+    var header = document.getElementById('site-header');
+    if (!header) return;
+    function sync() {
+      if (window.scrollY > 12) {
+        header.classList.add('is-scrolled');
+      } else {
+        header.classList.remove('is-scrolled');
+      }
+    }
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+  }
+
+  function init() {
     attachCopyHandlers();
+    attachHeaderScrollState();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
   }
 })();

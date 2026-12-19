@@ -2,10 +2,11 @@
 interface Props {
   command: string;
   label?: string;
+  tone?: 'dark' | 'light';
 }
-const { command, label = 'Copy' } = Astro.props;
+const { command, label = 'Copy', tone = 'dark' } = Astro.props;
 ---
-<div class="cmd-well">
+<div class:list={['cmd-well', { 'cmd-well-light': tone === 'light' }]}>
   <span class="cmd-text"><span class="cmd-prompt">$</span>{command}</span>
-  <button type="button" class="copy-btn" data-copy={command}>{label}</button>
+  <button type="button" class="copy-btn" data-copy={command} aria-label={`Copy command: ${command}`}>{label}</button>
 </div>
