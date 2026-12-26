@@ -12,6 +12,6 @@
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.13",
-    "astro": "^5.16.0"
+    "astro": "^7.5.3"
   }
 }
